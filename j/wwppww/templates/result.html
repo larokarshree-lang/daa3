@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Genome Assembly Result</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; }
+    .container { max-width: 900px; margin: auto; }
+    textarea { width: 100%; height: 8rem; font-family: monospace; }
+    label { display: block; margin-top: 0.5rem; }
+    input[type="number"] { width: 8rem; }
+    .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-top: 1rem; }
+    .success { color: #155724; background: #d4edda; padding: 0.5rem; border-radius: 4px; display: inline-block; }
+    .error { color: #721c24; background: #f8d7da; padding: 0.5rem; border-radius: 4px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Genome Assembly (De Bruijn Graph)</h1>
+
+    <form method="get" action="/">
+      <div class="row">
+        <div>
+          <label for="dna_length">DNA length</label>
+          <input type="number" id="dna_length" name="dna_length" min="10" max="10000" value="{{ params.dna_length }}">
+        </div>
+        <div>
+          <label for="read_length">Read length</label>
+          <input type="number" id="read_length" name="read_length" min="5" max="1000" value="{{ params.read_length }}">
+        </div>
+        <div>
+          <label for="n_reads">Number of reads</label>
+          <input type="number" id="n_reads" name="n_reads" min="1" max="10000" value="{{ params.n_reads }}">
+        </div>
+        <div>
+          <label for="k">k-mer size</label>
+          <input type="number" id="k" name="k" min="2" max="100" value="{{ params.k }}">
+        </div>
+        <div>
+          <button type="submit">Assemble</button>
+        </div>
+      </div>
+    </form>
+
+    {% if result.error %}
+      <div class="card">
+        <div class="error">Error: {{ result.error }}</div>
+      </div>
+    {% else %}
+      <div class="card">
+        <h2>Result</h2>
+        <p>
+          {% if result.assembly_successful %}
+            <span class="success">Assembly marked successful</span>
+          {% else %}
+            <span class="error">Assembly not marked successful</span>
+          {% endif %}
+        </p>
+        <h3>Original sequence</h3>
+        <textarea readonly>{{ result.original_sequence }}</textarea>
+        <h3>Assembled sequence</h3>
+        <textarea readonly>{{ result.assembled_sequence }}</textarea>
+      </div>
+    {% endif %}
+
+    <p style="margin-top: 2rem; color: #555;">Tip: To access from another device on your network, start the app and open http://&lt;your-computer-ip&gt;:5000/ in the other device's browser.</p>
+  </div>
+</body>
+</html>
